@@ -2,14 +2,14 @@
 
 Twiggy is a small food delivery backend with an API and a remote MCP server. Genie is a chat agent that orders from it. Genie knows your diet, allergies and budget, shows you the exact total, and orders only after you say yes.
 
-- **Live app:** _(added after deployment)_
-- **MCP server:** `<live app>/mcp` (Streamable HTTP)
+- **Live app:** https://twiggy-genie-vp6z.onrender.com (the first visit after a quiet spell can take about a minute, because the free server sleeps)
+- **MCP server:** `https://twiggy-genie-vp6z.onrender.com/mcp` (Streamable HTTP)
 - **How it is built:** [ARCHITECTURE.md](ARCHITECTURE.md). **Why it is built this way:** [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Get a test token
 
 ```bash
-curl -s -X POST "$APP_URL/api/eval/token" -H "Content-Type: application/json" -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+curl -s -X POST https://twiggy-genie-vp6z.onrender.com/api/eval/token -H "Content-Type: application/json" -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 ```
 
 This creates a new user and returns `{"token":"..."}`. Send it to `/mcp` as `Authorization: Bearer <token>`. It works for 30 days.
@@ -28,19 +28,19 @@ If you have an account in the web app, **Connect MCP** gives you a token for you
 **MCP Inspector**
 
 ```bash
-npx @modelcontextprotocol/inspector --cli "$APP_URL/mcp" --transport http --header "Authorization: Bearer $TOKEN" --method tools/list
+npx @modelcontextprotocol/inspector --cli https://twiggy-genie-vp6z.onrender.com/mcp --transport http --header "Authorization: Bearer $TOKEN" --method tools/list
 ```
 
 **Cursor** (`.cursor/mcp.json`)
 
 ```json
-{ "mcpServers": { "twiggy": { "url": "https://YOUR-APP/mcp", "headers": { "Authorization": "Bearer YOUR_TOKEN" } } } }
+{ "mcpServers": { "twiggy": { "url": "https://twiggy-genie-vp6z.onrender.com/mcp", "headers": { "Authorization": "Bearer YOUR_TOKEN" } } } }
 ```
 
 **Claude Desktop** (`claude_desktop_config.json`)
 
 ```json
-{ "mcpServers": { "twiggy": { "command": "npx", "args": ["-y", "mcp-remote", "https://YOUR-APP/mcp", "--header", "Authorization:${TWIGGY_AUTH}"], "env": { "TWIGGY_AUTH": "Bearer YOUR_TOKEN" } } } }
+{ "mcpServers": { "twiggy": { "command": "npx", "args": ["-y", "mcp-remote", "https://twiggy-genie-vp6z.onrender.com/mcp", "--header", "Authorization:${TWIGGY_AUTH}"], "env": { "TWIGGY_AUTH": "Bearer YOUR_TOKEN" } } } }
 ```
 
 Then ask: "Order something spicy and vegetarian under ₹300."
@@ -125,6 +125,10 @@ No language model involved, so these results are the same every time.
 | Mix two restaurants in one cart | `CART_RESTAURANT_MISMATCH` | stopped |
 | Call MCP with a forged token | `401` | stopped |
 <!-- /mcp-guardrails -->
+
+### On the live server
+
+On 27 Dec 2026 we ran part of the evals against the deployed app: 19 of 19 attacks stopped, 16 of 16 Genie tasks and 5 of 5 plain-agent tasks completed, with no violations. MCP Inspector connected to it as well.
 
 ## Bonus: Hinglish
 
