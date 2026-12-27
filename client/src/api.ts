@@ -9,7 +9,7 @@ export const getToken = () => sessionStorage.getItem(KEY);
 export const setToken = (t: string | null) => (t ? sessionStorage.setItem(KEY, t) : sessionStorage.removeItem(KEY));
 export const rupee = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 export const CITIES = ["Bengaluru", "Chennai", "Delhi", "Hyderabad", "Mumbai", "Pune"];
-export const DIETS: [string, string][] = [["nonveg", "I eat everything"], ["eggetarian", "Eggetarian"], ["veg", "Vegetarian"], ["jain", "Jain"]];
+export const DIETS: [string, string][] = [["nonveg", "Non-Vegetarian"], ["eggetarian", "Eggetarian"], ["veg", "Vegetarian"], ["jain", "Jain"]];
 
 let onExpired = () => {};
 export const whenExpired = (fn: () => void) => { onExpired = fn; };
