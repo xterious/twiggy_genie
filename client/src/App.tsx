@@ -34,17 +34,15 @@ export function App() {
   const safety = [profile.diet === "nonveg" ? null : profile.diet, ...profile.allergens.map((a) => `no ${a.replace("_", " ")}`), profile.budget ? `₹${profile.budget} budget` : null].filter(Boolean);
   return (
     <div className="mx-auto flex h-full max-w-6xl flex-col">
-      <header className="flex items-center gap-3 px-4 py-3">
-        <img src="/icon.svg" alt="" className="size-9" />
-        <div className="min-w-0 flex-1">
-          <h1 className="text-lg leading-tight font-bold">Twiggy Genie</h1>
-          <p className="truncate text-sm text-leaf-700">{profile.city}{safety.length ? ` · ${safety.join(" · ")}` : ""}</p>
-        </div>
-        <nav className="flex gap-1 text-sm font-semibold">
+      <header className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 px-4 py-3">
+        <img src="/icon.svg" alt="" className="size-9 sm:row-span-2" />
+        <h1 className="text-lg leading-tight font-bold">Twiggy Genie</h1>
+        <nav className="flex gap-1 text-sm font-semibold sm:row-span-2">
           <button className="rounded-lg px-3 py-2 hover:bg-leaf-100" onClick={() => setDialog("profile")}>Profile</button>
           <button className="hidden rounded-lg px-3 py-2 hover:bg-leaf-100 sm:block" onClick={() => setDialog("connect")}>Connect MCP</button>
           <button className="rounded-lg px-3 py-2 hover:bg-leaf-100" onClick={signOut}>Log out</button>
         </nav>
+        <p className="col-span-3 mt-1.5 text-sm text-leaf-700 sm:col-span-1 sm:col-start-2 sm:mt-0">{profile.city}{safety.length ? ` · ${safety.join(" · ")}` : ""}</p>
       </header>
       <div className="flex gap-2 px-4 pb-2 lg:hidden" role="group" aria-label="Switch view">
         {(["chat", "cart"] as const).map((v) => (

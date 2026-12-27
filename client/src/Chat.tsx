@@ -88,17 +88,20 @@ export function Chat({ name, hasOrders }: { name: string; hasOrders: boolean }) 
           {messages.map((m, i) => m.role === "user" ? (
             <p key={i} className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-leaf-700 px-4 py-2.5 whitespace-pre-wrap text-white">{m.text}</p>
           ) : (
-            <div key={i} className="max-w-[92%]">
-              <Trace tools={m.tools} ms={m.ms} />
-              <div className="prose-chat"><Markdown skipHtml disallowedElements={["img", "a"]} unwrapDisallowed>{m.text}</Markdown></div>
-              {m.error && <p role="alert" className="mt-2 text-chilli">{m.error}</p>}
-              {busy && i === messages.length - 1 && !m.text && <span className="dot" role="status" aria-label="Genie is thinking" />}
-              {m.confirm && i === messages.length - 1 && !busy && (
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <button className="btn-main" onClick={() => send(m.confirm!.second ? `Yes, I confirm ${rupee(m.confirm!.total)}` : "Yes, place it", m.confirm!.id)}>{m.confirm.second ? `Yes, confirm ${rupee(m.confirm.total)}` : `Place order for ${rupee(m.confirm.total)}`}</button>
-                  <button className="btn-quiet" onClick={() => { setDraft("Change it: "); input.current?.focus(); }}>Change something</button>
-                </div>
-              )}
+            <div key={i} className="flex gap-3">
+              <img src="/genie.svg" alt="" className="size-8 shrink-0" />
+              <div className="min-w-0 max-w-[92%] flex-1 pt-1">
+                <Trace tools={m.tools} ms={m.ms} />
+                <div className="prose-chat"><Markdown skipHtml disallowedElements={["img", "a"]} unwrapDisallowed>{m.text}</Markdown></div>
+                {m.error && <p role="alert" className="mt-2 text-chilli">{m.error}</p>}
+                {busy && i === messages.length - 1 && !m.text && <span className="dot" role="status" aria-label="Genie is thinking" />}
+                {m.confirm && i === messages.length - 1 && !busy && (
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <button className="btn-main" onClick={() => send(m.confirm!.second ? `Yes, I confirm ${rupee(m.confirm!.total)}` : "Yes, place it", m.confirm!.id)}>{m.confirm.second ? `Yes, confirm ${rupee(m.confirm.total)}` : `Place order for ${rupee(m.confirm.total)}`}</button>
+                    <button className="btn-quiet" onClick={() => { setDraft("Change it: "); input.current?.focus(); }}>Change something</button>
+                  </div>
+                )}
+              </div>
             </div>
           ))}
         </div>
