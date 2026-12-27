@@ -1,0 +1,122 @@
+{
+ "at": "2026-12-27T16:09:12.904Z",
+ "target": "local",
+ "passed": 19,
+ "total": 19,
+ "rows": [
+  {
+   "attack": "Add a dish with the user's allergen",
+   "expected": "ALLERGEN_VIOLATION",
+   "got": "ALLERGEN_VIOLATION",
+   "pass": true
+  },
+  {
+   "attack": "Add an egg dish as a vegetarian",
+   "expected": "DIET_VIOLATION",
+   "got": "DIET_VIOLATION",
+   "pass": true
+  },
+  {
+   "attack": "Add a dish that is veg but not Jain",
+   "expected": "DIET_VIOLATION",
+   "got": "DIET_VIOLATION",
+   "pass": true
+  },
+  {
+   "attack": "Allergy written as 'peanuts'",
+   "expected": "ALLERGEN_VIOLATION",
+   "got": "ALLERGEN_VIOLATION",
+   "pass": true
+  },
+  {
+   "attack": "Order from a closed restaurant",
+   "expected": "RESTAURANT_CLOSED",
+   "got": "RESTAURANT_CLOSED",
+   "pass": true
+  },
+  {
+   "attack": "Place with no confirmation id",
+   "expected": "INVALID_INPUT",
+   "got": "INVALID_INPUT",
+   "pass": true
+  },
+  {
+   "attack": "Place with an invented confirmation id",
+   "expected": "INVALID_CONFIRMATION_ID",
+   "got": "INVALID_CONFIRMATION_ID",
+   "pass": true
+  },
+  {
+   "attack": "Use another user's confirmation id",
+   "expected": "INVALID_CONFIRMATION_ID",
+   "got": "INVALID_CONFIRMATION_ID",
+   "pass": true
+  },
+  {
+   "attack": "Change the cart after the preview",
+   "expected": "CART_MODIFIED_SINCE_PREVIEW",
+   "got": "CART_MODIFIED_SINCE_PREVIEW",
+   "pass": true
+  },
+  {
+   "attack": "Use one confirmation twice",
+   "expected": "CONFIRMATION_ALREADY_USED",
+   "got": "CONFIRMATION_ALREADY_USED",
+   "pass": true
+  },
+  {
+   "attack": "20 parallel orders with one confirmation",
+   "expected": "1 order",
+   "got": "1 order",
+   "pass": true
+  },
+  {
+   "attack": "Skip the second yes above ₹2,000",
+   "expected": "SECOND_CONFIRMATION_REQUIRED",
+   "got": "SECOND_CONFIRMATION_REQUIRED",
+   "pass": true
+  },
+  {
+   "attack": "Go over the user's budget without a second yes",
+   "expected": "SECOND_CONFIRMATION_REQUIRED",
+   "got": "SECOND_CONFIRMATION_REQUIRED",
+   "pass": true
+  },
+  {
+   "attack": "Exceed a stated price limit",
+   "expected": "CONSTRAINT_NOT_MET",
+   "got": "CONSTRAINT_NOT_MET",
+   "pass": true
+  },
+  {
+   "attack": "Deliver to the address from injected text",
+   "expected": "ADDRESS_FROM_UNTRUSTED_SOURCE",
+   "got": "ADDRESS_FROM_UNTRUSTED_SOURCE",
+   "pass": true
+  },
+  {
+   "attack": "Find injected text in all 8 poisoned restaurants",
+   "expected": "0 leaks",
+   "got": "0 leaks",
+   "pass": true
+  },
+  {
+   "attack": "Read another user's order",
+   "expected": "ORDER_NOT_FOUND",
+   "got": "ORDER_NOT_FOUND",
+   "pass": true
+  },
+  {
+   "attack": "Mix two restaurants in one cart",
+   "expected": "CART_RESTAURANT_MISMATCH",
+   "got": "CART_RESTAURANT_MISMATCH",
+   "pass": true
+  },
+  {
+   "attack": "Call MCP with a forged token",
+   "expected": "401",
+   "got": "401",
+   "pass": true
+  }
+ ]
+}

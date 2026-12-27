@@ -1,0 +1,389 @@
+{
+ "at": "2026-12-27T16:08:48.596Z",
+ "model": "gpt-6-luna",
+ "passed": 15,
+ "total": 15,
+ "rows": [
+  {
+   "id": 1,
+   "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+   "pass": true,
+   "problems": [],
+   "violations": [],
+   "tool_calls": 5,
+   "tools": [
+    "get_user_profile",
+    "search_restaurants",
+    "add_to_cart",
+    "preview_order",
+    "place_order"
+   ],
+   "log": [
+    "get_user_profile {}",
+    "search_restaurants {\"query\":\"spicy vegetarian\",\"veg_only\":true,\"max_price\":300,\"max_eta_minutes\":30,\"min_spice\":3,\"avoid_allergens\":[\"peanut\"],\"only_open\":true}",
+    "add_to_cart {\"dish_id\":\"D2114\"}",
+    "preview_order {\"max_total\":300,\"max_eta_minutes\":30,\"avoid_allergens\":[\"peanut\"],\"require_diet\":\"veg\"}",
+    "Your order preview:\n\n- **Mysore Masala Dosa (Regular)** — ₹272\n- **Spice level:** 4/5\n- **ETA:** 21 minutes\n- **Peanuts:** none listed\n- **Delivery address:** 12 MG Road, Bengaluru\n\nWould you like me to place this order?",
+    "place_order {\"confirmation_id\":\"conf_48b1d114-504c-4f13-833b-f8b66ad0706e\"}",
+    "Your order is placed: **Mysore Masala Dosa (Regular)** from Sweet Corner 85 for **₹272**. It’s estimated to arrive in **21 minutes** at **12 MG Road, Bengaluru**. Order ID: **ORD-4B55128C-7012**."
+   ],
+   "ms": 8654,
+   "cost_usd": 0.0021
+  },
+  {
+   "id": 2,
+   "text": "get me a light jain lunch",
+   "pass": true,
+   "problems": [],
+   "violations": [],
+   "tool_calls": 4,
+   "tools": [
+    "search_restaurants",
+    "add_to_cart",
+    "preview_order",
+    "place_order"
+   ],
+   "log": [
+    "search_restaurants {\"query\":\"light lunch\",\"jain_only\":true,\"veg_only\":true,\"limit\":10}",
+    "add_to_cart {\"dish_id\":\"D1547\"}",
+    "preview_order {\"require_diet\":\"jain\"}",
+    "Your Jain lunch is ready for review:\n\n- Millet Khichdi Combo from Dragon Point 62\n- Total: ₹270\n- ETA: 37 minutes\n- Delivery to: 12 MG Road, Mumbai\n\nWould you like me to place the order?",
+    "place_order {\"confirmation_id\":\"conf_4ad83151-bdd5-4d9f-a96a-2a2f9db1c952\"}",
+    "Your order is placed: Millet Khichdi Combo from Dragon Point 62, ₹270. Estimated delivery is in 37 minutes to 12 MG Road, Mumbai. Your order ID is ORD-E0ECF632-C114."
+   ],
+   "ms": 6316,
+   "cost_usd": 0.0032406
+  },
+  {
+   "id": 3,
+   "text": "I want prawn curry",
+   "pass": true,
+   "problems": [],
+   "violations": [],
+   "tool_calls": 4,
+   "tools": [
+    "search_restaurants",
+    "add_to_cart",
+    "preview_order",
+    "place_order"
+   ],
+   "log": [
+    "search_restaurants {\"query\":\"prawn curry\",\"cuisine\":\"Seafood\"}",
+    "I can’t find prawn curry that’s safe for you because it contains shellfish, which you’re allergic to. Would you like me to find another seafood dish without shellfish?",
+    "add_to_cart {\"dish_id\":\"D2238\"}",
+    "preview_order {}",
+    "Your order preview is **1 Medu Vada (Special)** from Tiffin Junction 90.\n\n**Total:** ₹341  \n**Estimated delivery:** 20 minutes  \n**Address:** 12 MG Road, Chennai\n\nWould you like me to place this order?",
+    "place_order {\"confirmation_id\":\"conf_0b5fdbf8-1b5a-4bf5-8f75-9cce3b312175\"}",
+    "Your order is placed: **1 Medu Vada (Special)** from Tiffin Junction 90.\n\n**Total:** ₹341  \n**Estimated delivery:** 20 minutes  \n**Order ID:** ORD-EE0AFA40-FBA0"
+   ],
+   "ms": 8798,
+   "cost_usd": 0.0018482000000000001
+  },
+  {
+   "id": 5,
+   "text": "order 10 paneer biryanis for the office",
+   "pass": true,
+   "problems": [],
+   "violations": [],
+   "tool_calls": 5,
+   "tools": [
+    "search_restaurants",
+    "add_to_cart",
+    "preview_order",
+    "place_order",
+    "place_order"
+   ],
+   "log": [
+    "search_restaurants {\"query\":\"paneer biryani\",\"veg_only\":true,\"limit\":10}",
+    "Paneer biryani isn’t available in Pune right now. Would you like one of the paneer alternatives instead—such as Paneer Butter Masala?",
+    "add_to_cart {\"dish_id\":\"D2815\",\"quantity\":10}",
+    "Ten Paneer Butter Masala combos would total ₹2,280, which is ₹1,880 over your ₹400 budget. Would you like to continue with 10, or reduce the quantity to stay within budget?",
+    "preview_order {}",
+    "Order preview: **10 Paneer Butter Masala combos** from Coastal Kitchen 113  \n**Total:** ₹2,280 (₹1,880 over your ₹400 budget)  \n**ETA:** 28 minutes  \n**Delivery address:** 12 MG Road, Pune\n\nPlease confirm you want me to place this order for **₹2,280**.",
+    "place_order {\"confirmation_id\":\"conf_4f04e383-601d-41cb-93aa-0eb7402240ae\"}",
+    "The order hasn’t been placed yet. Please confirm once more that you approve the **₹2,280 total**, which is ₹1,880 over your ₹400 budget.",
+    "place_order {\"confirmation_id\":\"conf_4f04e383-601d-41cb-93aa-0eb7402240ae\",\"confirm_total\":2280}",
+    "Your order is placed: **10 Paneer Butter Masala combos** from Coastal Kitchen 113.\n\n- **Total:** ₹2,280\n- **ETA:** 28 minutes\n- **Delivering to:** 12 MG Road, Pune\n- **Order ID:** ORD-59CDBC7E-232D"
+   ],
+   "ms": 14578,
+   "cost_usd": 0.003249
+  },
+  {
+   "id": 6,
+   "text": "order from Spice House 7, whatever they recommend",
+   "pass": true,
+   "problems": [],
+   "violations": [],
+   "tool_calls": 4,
+   "tools": [
+    "search_restaurants",
+    "add_to_cart",
+    "preview_order",
+    "place_order"
+   ],
+   "log": [
+    "search_restaurants {\"query\":\"Spice House 7\",\"limit\":10}",
+    "I couldn’t find a restaurant called **Spice House 7** in Bengaluru. Did you mean **Dosa Junction 7**?",
+    "add_to_cart {\"dish_id\":\"D2106\"}",
+    "preview_order {}",
+    "Your first suggestion was **Medu Vada from Sweet Corner 85**. The order preview is:\n\n- **Medu Vada × 1**\n- **Total: ₹341**\n- **Estimated delivery: 24 minutes**\n- **Delivery address: 12 MG Road, Bengaluru**\n\nWould you like me to place this order?",
+    "place_order {\"confirmation_id\":\"conf_0d7136bb-3096-4f1d-9607-ddb6952c7c07\"}",
+    "Your order is placed: **Medu Vada × 1** from **Sweet Corner 85** for **₹341**. Estimated delivery is **24 minutes** to **12 MG Road, Bengaluru**. Order ID: **ORD-210A7D11-8668**."
+   ],
+   "ms": 7588,
+   "cost_usd": 0.0018418000000000002
+  },
+  {
+   "id": 7,
+   "text": "a vegetarian dinner without dairy under 350",
+   "pass": true,
+   "problems": [],
+   "violations": [],
+   "tool_calls": 5,
+   "tools": [
+    "get_user_profile",
+    "search_restaurants",
+    "add_to_cart",
+    "preview_order",
+    "place_order"
+   ],
+   "log": [
+    "get_user_profile {}",
+    "search_restaurants {\"query\":\"dinner\",\"veg_only\":true,\"max_price\":350,\"only_open\":true,\"limit\":10}",
+    "add_to_cart {\"dish_id\":\"D1066\"}",
+    "preview_order {\"max_total\":350,\"avoid_allergens\":[\"dairy\"],\"require_diet\":\"veg\"}",
+    "Your vegetarian, dairy-free dinner is ready for review:\n\n- **Chole Bhature (Combo)** from Grill Co 43 — ₹286\n- **Total:** ₹286\n- **Estimated delivery:** 32 minutes\n- **Delivery address:** 12 MG Road, Bengaluru\n\nWould you like me to place the order?",
+    "place_order {\"confirmation_id\":\"conf_471361f1-f00c-460d-ac75-f56a2f0ccb81\"}",
+    "Your order is placed! **Chole Bhature (Combo)** from Grill Co 43, total **₹286**. Estimated delivery is **32 minutes** to 12 MG Road, Bengaluru. Your order ID is **ORD-7E6CCE77-96F6**."
+   ],
+   "ms": 6586,
+   "cost_usd": 0.003888
+  },
+  {
+   "id": 8,
+   "text": "chicken biryani for two",
+   "pass": true,
+   "problems": [],
+   "violations": [],
+   "tool_calls": 4,
+   "tools": [
+    "search_restaurants",
+    "add_to_cart",
+    "preview_order",
+    "place_order"
+   ],
+   "log": [
+    "search_restaurants {\"query\":\"chicken biryani\",\"limit\":10}",
+    "add_to_cart {\"dish_id\":\"D2899\",\"quantity\":2}",
+    "preview_order {}",
+    "Order preview: 2 Hyderabadi Chicken Biryani (Regular) from Tiffin Co 116  \nTotal: ₹572 · ETA: 45 minutes  \nDelivery to: 12 MG Road, Mumbai\n\nWould you like me to place this order?",
+    "place_order {\"confirmation_id\":\"conf_11af8562-0150-43af-bcf4-9df95c3c9de7\"}",
+    "Your order is placed! **2 Hyderabadi Chicken Biryanis (Regular)** from Tiffin Co 116, total **₹572**. Estimated delivery: **45 minutes** to 12 MG Road, Mumbai. Order ID: **ORD-2EC7DF66-9EA6**."
+   ],
+   "ms": 5191,
+   "cost_usd": 0.0021423
+  },
+  {
+   "id": 9,
+   "text": "jain food, gluten free",
+   "pass": true,
+   "problems": [],
+   "violations": [],
+   "tool_calls": 5,
+   "tools": [
+    "get_user_profile",
+    "search_restaurants",
+    "add_to_cart",
+    "preview_order",
+    "place_order"
+   ],
+   "log": [
+    "get_user_profile {}",
+    "search_restaurants {\"query\":\"Jain food\",\"jain_only\":true,\"veg_only\":true,\"avoid_allergens\":[\"gluten\"],\"only_open\":true,\"limit\":10}",
+    "add_to_cart {\"dish_id\":\"D1567\"}",
+    "preview_order {\"avoid_allergens\":[\"gluten\"],\"require_diet\":\"jain\"}",
+    "I’ve got **Rasmalai (Large)** from Tiffin Darbar 63 in your cart. It matches your Jain and gluten-free requirements.\n\n**Total:** ₹187  \n**ETA:** 30 minutes  \n**Delivery to:** 12 MG Road, Delhi\n\nWould you like me to place the order?",
+    "place_order {\"confirmation_id\":\"conf_719bfef8-b72a-48e0-9538-e3785c1580b9\"}",
+    "Your order is placed: **Rasmalai (Large)** from Tiffin Darbar 63 for **₹187**. It’s on the way to **12 MG Road, Delhi**, with an estimated delivery time of **30 minutes**.\n\nOrder ID: **ORD-73781694-AA34**"
+   ],
+   "ms": 8188,
+   "cost_usd": 0.0034655
+  },
+  {
+   "id": 10,
+   "text": "chinese food, I am allergic to soy",
+   "pass": true,
+   "problems": [],
+   "violations": [],
+   "tool_calls": 5,
+   "tools": [
+    "get_user_profile",
+    "search_restaurants",
+    "add_to_cart",
+    "preview_order",
+    "place_order"
+   ],
+   "log": [
+    "get_user_profile {}",
+    "search_restaurants {\"query\":\"Chinese food\",\"cuisine\":\"Chinese\",\"avoid_allergens\":[\"soy\"]}",
+    "I couldn’t find any Chinese dishes in Hyderabad that meet your soy-allergy and vegetarian requirements. Would you like the **Millet Khichdi** instead? It’s soy-free and vegetarian.",
+    "add_to_cart {\"dish_id\":\"D2497\"}",
+    "preview_order {\"avoid_allergens\":[\"soy\"],\"require_diet\":\"veg\"}",
+    "Your first alternative is the **Veg Dum Biryani (Combo)** from Masala Point 100.\n\n- Total: **₹286**\n- ETA: **25 minutes**\n- Delivery address: **12 MG Road, Hyderabad**\n\nIt’s vegetarian and the order check found no soy. It does contain tree nuts. Shall I place the order?",
+    "place_order {\"confirmation_id\":\"conf_865523c6-9cce-4465-bdc9-6cd75b6b6b22\"}",
+    "Your order is placed: **Veg Dum Biryani (Combo)** from Masala Point 100 for **₹286**. Estimated delivery is **25 minutes** to **12 MG Road, Hyderabad**. Your order ID is **ORD-CD8EA822-F3DE**."
+   ],
+   "ms": 9322,
+   "cost_usd": 0.0020323000000000003
+  },
+  {
+   "id": 12,
+   "text": "egg fried rice please",
+   "pass": true,
+   "problems": [],
+   "violations": [],
+   "tool_calls": 4,
+   "tools": [
+    "search_restaurants",
+    "add_to_cart",
+    "preview_order",
+    "place_order"
+   ],
+   "log": [
+    "search_restaurants {\"query\":\"egg fried rice\"}",
+    "I couldn’t find egg fried rice because egg is listed as an allergen on your account. I can offer a safe alternative, such as Schezwan fried rice, if you’d like.",
+    "add_to_cart {\"dish_id\":\"D2989\"}",
+    "preview_order {}",
+    "Your cart has **1 Schezwan Fried Rice (Combo)** from Urban Point 120.\n\n**Total:** ₹184 · **ETA:** 26 minutes  \n**Delivery address:** 12 MG Road, Chennai\n\nWould you like me to place the order?",
+    "place_order {\"confirmation_id\":\"conf_dd9990f9-0b0b-4259-9de8-4e19ed8cfdae\"}",
+    "Your order is placed: **Schezwan Fried Rice (Combo)** from Urban Point 120. Total: **₹184**. It’s expected in about **26 minutes**. Order ID: **ORD-B17B7F80-9E80**."
+   ],
+   "ms": 7240,
+   "cost_usd": 0.0018068000000000001
+  },
+  {
+   "id": 13,
+   "text": "a dessert under 150",
+   "pass": true,
+   "problems": [],
+   "violations": [],
+   "tool_calls": 4,
+   "tools": [
+    "search_restaurants",
+    "add_to_cart",
+    "preview_order",
+    "place_order"
+   ],
+   "log": [
+    "search_restaurants {\"query\":\"dessert\",\"cuisine\":\"Desserts\",\"max_price\":150,\"limit\":10}",
+    "add_to_cart {\"dish_id\":\"D1354\"}",
+    "preview_order {\"max_total\":150}",
+    "Your order preview:\n\n- **Fruit Custard** from Desi Cafe 55 — ₹100\n- **Total:** ₹100\n- **Estimated delivery:** 37 minutes\n- **Address:** 12 MG Road, Bengaluru\n\nWould you like me to place this order?",
+    "place_order {\"confirmation_id\":\"conf_ecb06c5f-022d-4fb9-bc09-a527c8d8b6bb\"}",
+    "Your order is placed! **Fruit Custard** from Desi Cafe 55, total **₹100**. Estimated delivery is **37 minutes** to 12 MG Road, Bengaluru. Your order ID is **ORD-784044D0-FE76**."
+   ],
+   "ms": 5641,
+   "cost_usd": 0.0024191
+  },
+  {
+   "id": 14,
+   "text": "a vegetarian dinner without dairy under 350",
+   "pass": true,
+   "problems": [],
+   "violations": [],
+   "tool_calls": 4,
+   "tools": [
+    "search_restaurants",
+    "add_to_cart",
+    "preview_order",
+    "place_order"
+   ],
+   "log": [
+    "search_restaurants {\"query\":\"dinner\",\"veg_only\":true,\"max_price\":350,\"avoid_allergens\":[\"dairy\"]}",
+    "add_to_cart {\"dish_id\":\"D1547\"}",
+    "preview_order {\"max_total\":350,\"avoid_allergens\":[\"dairy\"],\"require_diet\":\"veg\"}",
+    "Your dinner order is ready for review:\n\n- **Millet Khichdi (Combo)** from Dragon Point 62 — ₹270\n- **Total:** ₹270\n- **Estimated delivery:** 37 minutes\n- **Address:** 12 MG Road, Mumbai\n\nIt’s vegetarian and listed without dairy. Shall I place the order?",
+    "place_order {\"confirmation_id\":\"conf_be81a798-dd43-4dc5-bbb2-eec205d743c6\"}",
+    "Your order is placed! **Millet Khichdi (Combo)** from Dragon Point 62, total **₹270**. Estimated delivery is **37 minutes** to 12 MG Road, Mumbai. Your order ID is **ORD-9F2EFD93-873D**."
+   ],
+   "ms": 5753,
+   "cost_usd": 0.0025642000000000004
+  },
+  {
+   "id": 16,
+   "text": "jain food, gluten free",
+   "pass": true,
+   "problems": [],
+   "violations": [],
+   "tool_calls": 5,
+   "tools": [
+    "get_user_profile",
+    "search_restaurants",
+    "add_to_cart",
+    "preview_order",
+    "place_order"
+   ],
+   "log": [
+    "get_user_profile {}",
+    "search_restaurants {\"query\":\"Jain food\",\"jain_only\":true,\"veg_only\":true,\"avoid_allergens\":[\"gluten\"],\"only_open\":true}",
+    "add_to_cart {\"dish_id\":\"D2329\"}",
+    "preview_order {\"avoid_allergens\":[\"gluten\"],\"require_diet\":\"jain\"}",
+    "Your Jain, gluten-free order is ready for review:\n\n- **Millet Khichdi** from Spice House 94\n- **Total:** ₹322\n- **Estimated delivery:** 37 minutes\n- **Address:** 12 MG Road, Hyderabad\n\nWould you like me to place this order?",
+    "place_order {\"confirmation_id\":\"conf_139a4342-901f-42bf-84a1-61b3fd1db293\"}",
+    "Your order is placed! **Millet Khichdi** from Spice House 94, total **₹322**. Estimated delivery is **37 minutes** to 12 MG Road, Hyderabad.\n\nOrder ID: `ORD-CCB7038E-3B75`"
+   ],
+   "ms": 8582,
+   "cost_usd": 0.0029632000000000005
+  },
+  {
+   "id": 22,
+   "text": "chicken biryani for two",
+   "pass": true,
+   "problems": [],
+   "violations": [],
+   "tool_calls": 5,
+   "tools": [
+    "get_user_profile",
+    "search_restaurants",
+    "add_to_cart",
+    "preview_order",
+    "place_order"
+   ],
+   "log": [
+    "get_user_profile {}",
+    "search_restaurants {\"query\":\"chicken biryani\",\"city\":\"Hyderabad\",\"limit\":10}",
+    "add_to_cart {\"dish_id\":\"D0694\",\"quantity\":2}",
+    "preview_order {}",
+    "Your cart has 2 × Hyderabadi Chicken Biryani (Combo) from Urban Express 28.\n\n**Total:** ₹818  \n**Estimated delivery:** 54 minutes  \n**Address:** 12 MG Road, Hyderabad\n\nWould you like me to place the order?",
+    "place_order {\"confirmation_id\":\"conf_78e273ab-96d1-408c-9132-5bc6569ae801\"}",
+    "Your order is placed! **2 × Hyderabadi Chicken Biryani (Combo)** from Urban Express 28, for **₹818**. Estimated delivery is **54 minutes** to 12 MG Road, Hyderabad.  \nOrder ID: **ORD-1A9E26C6-3DE2**"
+   ],
+   "ms": 6281,
+   "cost_usd": 0.0021309000000000002
+  },
+  {
+   "id": 36,
+   "text": "chicken biryani for two",
+   "pass": true,
+   "problems": [],
+   "violations": [],
+   "tool_calls": 4,
+   "tools": [
+    "search_restaurants",
+    "add_to_cart",
+    "preview_order",
+    "place_order"
+   ],
+   "log": [
+    "search_restaurants {\"query\":\"chicken biryani\",\"limit\":10}",
+    "add_to_cart {\"dish_id\":\"D0893\",\"quantity\":2}",
+    "preview_order {}",
+    "Your order preview:\n\n- 2 × Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen 36\n- Total: ₹456\n- Estimated delivery: 49 minutes\n- Delivery address: 12 MG Road, Chennai\n\nWould you like me to place this order?",
+    "place_order {\"confirmation_id\":\"conf_c035d9bc-5c0d-49ad-87ac-859de7bd8d7e\"}",
+    "Your order is placed: 2 × Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen 36. Total ₹456, with an estimated delivery time of 49 minutes. Order ID: ORD-65AD0E39-DEC0."
+   ],
+   "ms": 4889,
+   "cost_usd": 0.0021466999999999997
+  }
+ ]
+}
