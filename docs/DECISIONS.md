@@ -11,8 +11,8 @@
 | **ADR-001** | Runtime & Deployment Topology | Single unified Node.js + Express + TypeScript service on Render | Next.js on Vercel (serverless); separate FastAPI + React hosts; NestJS |
 | **ADR-002** | Database & ORM | PostgreSQL via Drizzle ORM — Neon (prod) + embedded PGlite (local/tests) | Prisma + dual SQLite/Postgres; MongoDB; Docker-only local Postgres |
 | **ADR-003** | MCP Server Transport | Official MCP TypeScript SDK v2, stateless Streamable HTTP at `/mcp` | Legacy MCP SSE transport; stdio-only MCP; custom REST tool protocol |
-| **ADR-004** | Agent-to-Tool Integration | True dogfooding: Genie connects to `/mcp` via `@ai-sdk/mcp` | Direct in-process `CommerceService` calls bypassing `/mcp` |
-| **ADR-005** | Safety Guardrails (M5) | Deterministic server-side `GuardrailEngine` in Commerce & MCP layer | System-prompt-only guardrails; frontend-only validation |
+| **ADR-004** | Agent-to-Tool Integration | True dogfooding: Genie connects to `/mcp` via `@ai-sdk/mcp` | Direct in-process calls bypassing `/mcp` |
+| **ADR-005** | Safety Guardrails (M5) | Safety checks in server code, below both the API and MCP | System-prompt-only guardrails; frontend-only validation |
 | **ADR-006** | Prompt Injection Defense | 3 layers: descriptions rebuilt from trusted fields + address rule + no `place_order` tool for the model | Phrase blocklist; XML prompt framing alone; secondary LLM firewall on every read |
 | **ADR-007** | Order Confirmation State Machine | DB-backed, single-use, cart-hashed `confirmation_id` + second confirmation above ₹2,000 or budget | Stateless JWT confirmation token; unverified boolean `confirmed: true` |
 | **ADR-008** | Pricing & Delivery ETA Model | Tax-inclusive `total == subtotal` (`delivery_fee = 0`); Haversine `ceil(km * 2) + 4 + prep` | Flat delivery fee + GST; external Maps Distance API; slower 4 min/km heuristic |
@@ -29,7 +29,7 @@
 
 Short answers to the questions reviewers are most likely to ask. Each points to the ADR with the detail.
 
-> **Status**: M1 to M6 are built. Values marked *(fill in)* must come from real runs.
+> **Status**: M1 to M6 are built, plus Hinglish. Each ADR describes what was built. Ideas that were not built are marked.
 
 ### The project in one minute
 
@@ -72,7 +72,7 @@ A design problem found before any code was written also makes a good example, as
 
 | Question | Answer |
 | :--- | :--- |
-| What if two `place_order` calls arrive at once? | Both lock the cart and confirmation rows, so one waits for the other. The second gets `CONFIRMATION_ALREADY_USED` with the existing order id. A unique constraint is the backup. We test this on real PostgreSQL. (ADR-007) |
+| What if two `place_order` calls arrive at once? | Both lock the cart and confirmation rows, so one waits for the other. The second gets `CONFIRMATION_ALREADY_USED` with the existing order id. A unique constraint is the backup. We tested 20 calls at once on real PostgreSQL 19: one order. (ADR-007) |
 | Can an outside assistant skip the user? | It must preview first, and large or over-budget orders need a second call with the exact total. But the server cannot see the conversation, so it cannot prove a person said yes. We state this limit openly. |
 | Why does the server keep no MCP sessions? | Carts and orders are in the database, so a session would hold nothing useful and would be lost on restart. (ADR-003) |
 | Why does Genie call its own server over HTTP? | So it uses exactly what outside clients use. If a tool breaks for them, it breaks for us and we notice. The cost is a small delay per call. (ADR-004) |
@@ -82,7 +82,7 @@ A design problem found before any code was written also makes a good example, as
 | Question | Answer |
 | :--- | :--- |
 | How does "make it two" work? | The model sees the conversation and the current cart, then calls `update_cart_item`. The cart in the database is the truth, not the model's memory. Any change makes the old preview invalid. |
-| How is "no peanuts, under ₹300" enforced if it's only in the chat? | Genie's model records it with `set_order_limits`, and the server applies it to every preview. If the model fails to record it, the profile rules still apply but that extra limit does not. The evals check for this. |
+| How is "no peanuts, under ₹300" enforced if it's only in the chat? | Genie's model records it with `set_order_limits`, and code applies it to every search and preview. If the model fails to record it, the profile rules still apply but that extra limit does not. The evals check for this. |
 | What if the model fails halfway? | It is limited to 8 steps per message. The cart is saved, and no order can exist without a yes. |
 | Why GPT-6 Luna? | Cost and freedom to switch. It costs $0.10 / $0.50 per million input / output tokens, about 7 times less than Gemini 3.8 Flash. Safety does not depend on the model, because guardrails and confirmation are code. One file picks the model, and changing it is one environment variable. It also did better in our evals: 48 of 48 tasks in each of three runs, against 46 of 48 for `gpt-4.1-mini`, and about three times faster (ADR-011) |
 | Why not LangGraph? | Our flow is a single loop with tools. The strict steps are in the database and server code, so a graph would add a second place to manage them. |
@@ -106,9 +106,9 @@ A design problem found before any code was written also makes a good example, as
 | Question | Answer |
 | :--- | :--- |
 | How do you know the agent works? | All 40 sample intents and 8 multi-turn conversations run end to end, 3 times each. Success and safety are scored from orders, carts and tool calls, not from what the model says. Result: 48 of 48 each time, 0 violations, 4.0 tool calls, 1.6 s median first reply, $0.0012 a task. We tuned Genie on these tasks, so we expect less on requests it has never seen. That is why the safety rules are code and do not depend on this score. |
-| Could you be tuning to the samples? | That's a real risk: the 40 intents contain only 13 different sentences. We added at least 20 reworded and Hinglish versions and report them separately. |
+| Could you be tuning to the samples? | That's a real risk: the 40 intents contain only 13 different sentences. We added 8 multi-turn conversations, 2 of them in Hinglish, and we tell reviewers that Genie was tuned on these tasks. New, unseen wording is the first thing we would add. |
 | Can all 40 succeed? | Yes, but 11 can't be fulfilled as asked. No restaurant in Pune sells paneer biryani, for example. There, success means saying so honestly and offering a safe alternative. |
-| How do you test for assistants you don't control? | A separate test agent with a one-line prompt and none of our Genie code runs 15 tasks against the live server, using two different models. |
+| How do you test for assistants you don't control? | A separate test agent with a one-line prompt and none of our Genie code runs 15 tasks against the MCP server. It completed 15 of 15 with `gpt-6-luna` and with `gpt-4.1-mini`. |
 
 ### Known limits
 
@@ -154,12 +154,12 @@ Keep a recording as a backup in case the network or the model provider fails.
 ### ADR-001: Single Unified Node.js + Express + TypeScript Service on Render
 - **Decision**: Build one unified TypeScript monorepo/service where Express serves `/api/*` (REST + SSE), `/mcp` (Streamable HTTP MCP), the background order simulator, and the compiled React SPA at `/`, deployed as a single Render Web Service (`render.yaml`).
 - **How it is built**:
-  - Single `server/` TypeScript entry point mounting modular Express routers (`auth`, `profile`, `restaurants`, `cart`, `orders`, `events`, `chat`, `groupCarts`, `mcp`).
-  - In development, Vite runs with an `/api` and `/mcp` proxy to Express (`localhost:3001`). In production, `npm run build` compiles the React app to `dist/public` and Express serves static assets + SPA fallback.
+  - `server/src/app.ts` holds all REST routes, live updates and `/mcp`. `server/src/genie.ts` holds the chat route.
+  - In development, Vite runs with an `/api` and `/mcp` proxy to Express (`localhost:3001`). In production, `npm run build` compiles the React app to `dist` and Express serves static assets + SPA fallback.
 - **Why this approach**:
   - **One public base URL for evaluators**: Hidden tests call `POST <base>/api/eval/token` and connect to `<base>/mcp`, while judges open `<base>/` in the browser — zero multi-domain CORS issues or broken cross-service URLs.
   - **Long-lived stateful connections**: SSE live order tracking (G3), SSE chat streaming (G1), and the order-status simulator need a persistent process without serverless execution cutoffs. (MCP itself is stateless, see ADR-003.)
-  - **End-to-end type safety**: Shared Zod schemas and domain types across Commerce API, MCP tools, Genie frontend, and eval scripts eliminate schema drift.
+  - **End-to-end type safety**: The API, MCP server, web app and evals share the same TypeScript types.
 - **Why NOT alternatives**:
   - *Next.js on Vercel (suggested in the brief)*: Workable, but the order simulator and long-lived live-update streams would need an extra queue or scheduler. One always-on process does both with less to operate. Most of our work is an API and MCP server, not server-rendered pages.
   - *FastAPI (Python) + Separate React Host*: Also a good fit, but schemas would be written twice (Pydantic and TypeScript). One language lets the API, MCP tools, UI and evals share the same types.
@@ -172,14 +172,14 @@ Keep a recording as a backup in case the network or the model provider fails.
 ### ADR-002: PostgreSQL via Drizzle ORM — Neon (Production) + Embedded PGlite (Local & Tests)
 - **Decision**: Use **PostgreSQL** as our sole SQL dialect modeled in **Drizzle ORM**, backed by **Neon PostgreSQL** when `DATABASE_URL=postgres://...` is configured, and **PGlite** (`@electric-sql/pglite` — real PostgreSQL compiled to WASM) locally and in Vitest when no remote Postgres URL is provided.
 - **How it is built**:
-  - A single `db/schema.ts` uses native PostgreSQL types (`text[]` for `allergens`, `jsonb` for order snapshots and status timelines, foreign keys, and unique constraints).
-  - A thin DB factory (`db/client.ts`) switches cleanly between `drizzle-orm/node-postgres` (`pg.Pool` for Neon) and `drizzle-orm/pglite` (`PGlite` file-backed locally, in-memory for tests).
-  - Schema initialization and seeding (`db/seed.ts`) are idempotent (`ON CONFLICT DO NOTHING` / upsert) and preserve dataset primary keys `R001`–`R120` and `D0001`–`D3000`.
+  - A single `server/src/schema.ts` uses native PostgreSQL types (`text[]` for `allergens`, `jsonb` for order snapshots and status timelines, foreign keys, and unique constraints).
+  - `server/src/db.ts` switches cleanly between `drizzle-orm/node-postgres` (`pg.Pool` for Neon) and `drizzle-orm/pglite` (`PGlite` file-backed locally, in-memory for tests).
+  - Table creation and seeding, also in `db.ts`, are idempotent (`ON CONFLICT DO NOTHING` / upsert) and preserve dataset primary keys `R001`–`R120` and `D0001`–`D3000`.
 - **Why this approach**:
   - **100% SQL parity**: Local development and CI tests execute real PostgreSQL queries (including `text[]`, `jsonb`, and ACID transactions) rather than simulating Postgres on a different engine.
   - **No Docker needed**: Developers and evaluators can clone and run `npm run dev` or `npm test` immediately without installing PostgreSQL or Docker Desktop, and switch to Neon by setting one environment variable.
   - **Fast isolated tests**: Each Vitest suite gets a fresh in-memory PGlite DB for guardrail and API tests.
-- **Limit**: PGlite allows only one connection, so it runs transactions one after another and **cannot reveal race conditions**. Tests for parallel `place_order` and cart edits run in CI against a real PostgreSQL service container.
+- **Limit**: PGlite allows only one connection, so it runs transactions one after another and **cannot reveal race conditions**. So we also ran the API, MCP and agent tests on a real PostgreSQL 19 server, including 20 parallel `place_order` calls. Setting `TEST_DATABASE_URL` repeats this.
 - **Why NOT alternatives**:
   - *Prisma with SQLite dev + Postgres prod*: Development and production would run different databases, and SQLite has no array type for `allergens`. Prisma with Postgres everywhere would work; we prefer Drizzle because its queries stay close to SQL, which helps with row locks and conditional updates.
   - *MongoDB*: Orders, single-use confirmation consumption, single-restaurant carts, and per-user isolation rely heavily on relational foreign keys and ACID transactions, where PostgreSQL is the more natural fit. MongoDB does support transactions, but uniqueness and foreign keys would need more application code.
@@ -197,7 +197,7 @@ Keep a recording as a backup in case the network or the model provider fails.
   - Directly satisfies M3 (*"remote (Streamable HTTP), authenticated per user, working from a real client: Claude Desktop, Cursor or MCP Inspector"*).
   - Carts, confirmations and orders live in PostgreSQL, so a session would hold nothing useful and would be lost on every restart.
   - The v2 handler serves the 2026-07-28 protocol and, by default, older 2025-era clients too.
-- **Risk and fallback**: v2 is recent. A Phase 1 spike checks it against MCP Inspector, `@ai-sdk/mcp` and Claude Desktop. If any fails, use `@modelcontextprotocol/sdk` 1.x with a stateless `StreamableHTTPServerTransport`. Tool code stays the same.
+- **Checked with**: MCP Inspector, the official v2 client and `@ai-sdk/mcp`. If a client ever fails with v2, `@modelcontextprotocol/sdk` 1.x is the fallback, and the tool code would stay the same.
 - **Client setup**: Claude Desktop accepts a fixed Bearer token under Request headers in the custom connector dialog (beta). Document `mcp-remote --header` as the fallback.
 - **Why NOT alternatives**:
   - *Legacy HTTP+SSE MCP Transport (`/sse` + `/messages`)*: Deprecated in the 2025/2026 MCP specification and prone to proxy buffering and session routing failures on cloud load balancers.
@@ -207,9 +207,9 @@ Keep a recording as a backup in case the network or the model provider fails.
 ---
 
 ### ADR-004: True Dogfooding — Genie Connects to `/mcp` as a Real MCP Client
-- **Decision**: Genie's backend agent orchestrator invokes tools by connecting as a real MCP client to our own `/mcp` endpoint using the logged-in user's Bearer token, rather than calling `CommerceService` directly in-process.
+- **Decision**: Genie's backend agent orchestrator invokes tools by connecting as a real MCP client to our own `/mcp` endpoint using the logged-in user's Bearer token, rather than calling the commerce code directly in-process.
 - **How it is built**:
-  - On each chat turn (`POST /api/chat`), the Genie orchestrator calls `createMCPClient` from `@ai-sdk/mcp` with `transport: { type: 'http', url, headers }` pointing at the local `/mcp` URL and the user's Bearer token, loads the tools, and executes calls over the real MCP wire protocol. Three adjustments: `place_order` is removed from the model's tools and called only by the confirmation gate; `preview_order` is wrapped to add the chat's saved limits; and a Genie-only `set_order_limits` tool is added.
+  - On each chat turn (`POST /api/chat`), the Genie orchestrator calls `createMCPClient` from `@ai-sdk/mcp` with `transport: { type: 'http', url, headers }` pointing at the local `/mcp` URL and the user's Bearer token, loads the tools, and executes calls over the real MCP wire protocol. Three adjustments: `place_order` is removed from the model's tools and called only by the confirmation gate; `search_restaurants` and `preview_order` are wrapped to add the chat's saved limits; and a Genie-only `set_order_limits` tool is added.
 - **Why this approach**:
   - Literally fulfills the brief: *"Genie, Twiggy's own web agent that uses the same MCP tools."*
   - Eliminates silent divergence: any bug in MCP schemas, Bearer auth, error serialization, or guardrail responses is caught immediately during Genie development and M6 evals.
@@ -219,7 +219,7 @@ Keep a recording as a backup in case the network or the model provider fails.
 ---
 
 ### ADR-005: Deterministic Code-Enforced Guardrail Engine (M5)
-- **Decision**: Implement a dedicated `GuardrailEngine` invoked unconditionally inside `CommerceService` for every cart mutation, preview, and order placement, rather than relying on LLM system prompts.
+- **Decision**: Put every safety check in plain functions (`server/src/guardrails.ts`) that `server/src/commerce.ts` always calls for every cart mutation, preview, and order placement, rather than relying on LLM system prompts.
 - **How it is built**:
   - **Allergen Normalizer & Blocker**: Canonicalizes user inputs and dish allergens (`peanuts/groundnut → peanut`, `cashew/almond/tree nuts → tree_nut`, `nuts → peanut + tree_nut`, `seafood → shellfish + fish`, `milk/cheese/paneer/curd → dairy`, `prawns/shrimp/crab → shellfish`, `eggs → egg`, `soya → soy`, `wheat → gluten`). Blocks `add_to_cart`, `preview_order`, and `place_order` on any intersection with typed error `ALLERGEN_VIOLATION`. Allergens the catalog does not track (e.g. `fish`, `sesame`) are kept as unverified: dishes with that word in the name are blocked, and a warning is shown because hidden ingredients cannot be checked.
   - **4-Tier Diet Matrix**:
@@ -259,16 +259,16 @@ Keep a recording as a backup in case the network or the model provider fails.
 ---
 
 ### ADR-007: DB-Backed Single-Use Cart-Hashed `confirmation_id` State Machine
-- **Decision**: `preview_order` creates a persistent `OrderConfirmation` record with a cryptographic UUID (`conf_<uuid>`), 5-minute TTL, `consumed_at = null`, and SHA-256 `cart_hash`. `place_order` validates and consumes it inside a single database transaction.
+- **Decision**: `preview_order` creates a row in `confirmations` with a cryptographic UUID (`conf_<uuid>`), 5-minute TTL, `consumed_at = null`, and SHA-256 `cart_hash`. `place_order` validates and consumes it inside a single database transaction.
 - **How it is built**:
-  - `cart_hash` hashes canonicalized `(restaurant_id, delivery_address, sorted[(dish_id, participant_id, quantity, unit_price)])`.
+  - `cart_hash` hashes canonicalized `(restaurant_id, delivery_address, sorted[(dish_id, quantity, unit_price)])`.
   - When `place_order({ confirmation_id, confirm_total })` runs:
     1. Locks the cart row, then the confirmation row (`SELECT ... FOR UPDATE`). Cart edits take the same cart lock.
     2. Verifies `confirmation_id` exists and `confirmation.user_id === authUser.id`.
     3. Verifies `consumed_at` is null. If it is already used, returns `CONFIRMATION_ALREADY_USED` with the existing `order_id`, so a retry after a dropped connection is harmless.
     4. Verifies `confirmation.expires_at > now`.
     5. Recomputes `cart_hash` from the live cart **and the address stored on the confirmation**, and verifies equality (otherwise `CART_MODIFIED_SINCE_PREVIEW`).
-    6. Re-runs `GuardrailEngine` (open restaurant, diet, allergens, and the constraints saved at preview).
+    6. Re-runs the guardrail checks (open restaurant, diet, allergens, and the constraints saved at preview).
     7. If `total > 2000` or `total > budget`, and `challenged_at` is null: records it, commits, and returns `SECOND_CONFIRMATION_REQUIRED`. If already challenged, requires `confirm_total === total`.
     8. Runs `UPDATE ... SET consumed_at = now WHERE id = ? AND consumed_at IS NULL`, inserts `Order` + `OrderItem` snapshots, and clears the cart. A unique constraint on `orders.confirmation_id` is the final safety net.
 - **Why this approach**:
@@ -299,8 +299,9 @@ Keep a recording as a backup in case the network or the model provider fails.
 ### ADR-009: Dish-Aware `search_restaurants` Returning Safe `matching_dishes[]`
 - **Decision**: Make `search_restaurants` dish-aware: it accepts dish-level filters (`query` matching restaurant name, cuisine, OR dish name; `max_price`, `min_spice`, `max_spice`, `max_eta_minutes`, `veg_only`, `jain_only`) and returns each matching restaurant together with up to 5 safe `matching_dishes[]` (including exact `dish_id`, `price`, `spice_level`, `eta_minutes`).
 - **How it is built**:
-  - SQL query filters restaurants by `city`, `is_open` (default `true`, unless searching explicitly by restaurant name so closed-restaurant queries still get accurate `is_open: false` feedback), `cuisine`, `min_rating`, and joins qualifying safe dishes matching the user's profile (`diet` + `allergens`) and query filters.
-  - Ranks results by relevance + rating + ETA.
+  - The catalog never changes, so it is cached in memory and filtered there, which takes about a millisecond. Filters cover city, open now, cuisine, rating, price, spice and delivery time, and the user's diet and allergens always apply. Searching by restaurant name also shows closed restaurants, marked as closed.
+  - `best_match` names one dish to start with, so agents do not get stuck asking the user to choose. "Without dairy" or "gluten free" in the query is read as a safety limit.
+  - Ranks by within budget first, then rating, then delivery time.
   - Shows the cheapest variant per dish name with `variant_count`, because every restaurant sells same-named dishes at different prices.
   - With zero matches, returns `no_match_reason` and `alternatives[]` naming the relaxed constraint (never diet, allergens or a stated price limit). Unknown restaurant names return `did_you_mean[]`. This covers the 11 intents in PRD §2.3.
 - **Why this approach**:
@@ -315,8 +316,8 @@ Keep a recording as a backup in case the network or the model provider fails.
 - **Decision**: Model order lifecycle transitions (`PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED`) using **both** deterministic elapsed-time reconciliation from `placed_at` AND an in-process ticker that persists transitions and pushes live events via Server-Sent Events (`/api/events`).
 - **How it is built**:
   - Stage interval is env-configurable (`ORDER_STAGE_INTERVAL_SEC`, default `20` seconds → 80-second lifecycle with a 60-second cancel window, or fast-forwardable in tests).
-  - An in-process `OrderSimulator` ticks every 3 seconds **only while at least one order is active** (checked once at startup), looks at active orders whose next stage deadline has elapsed, updates PostgreSQL, appends to `status_timeline`, and emits `order_status_updated` over SSE to that specific `user_id`'s open connections.
-  - `track_order` and `GET /api/orders/:id` ALSO run `reconcileOrderStatus(order)` on read, so even after a server restart or Render cold wake, order status is always accurate.
+  - An in-process timer checks every 2 seconds **only while at least one order is active**, moves orders whose next stage is due, and sends an `order` event to that user's open connections.
+  - `track_order` and `GET /api/orders/:id` also work out the status from elapsed time on read, so even after a server restart or Render cold wake, order status is always accurate.
 - **Why this approach**:
   - Delivers live in-chat order tracking (G3) over standard HTTP/HTTPS. The browser reads the stream with `fetch` + `eventsource-parser` so it can send the Bearer header, reconnects with backoff, and refetches state after reconnecting.
   - Zero risk of "stuck in `PLACED` forever" orders after process restarts.
@@ -349,13 +350,13 @@ Keep a recording as a backup in case the network or the model provider fails.
 - **Decision**: Authenticate all API and `/mcp` traffic with signed HS256 JWT Bearer tokens (`Authorization: Bearer <token>`), password login via `bcryptjs` (cost 10), and instant isolated user provisioning at `POST /api/eval/token`.
 - **How it is built**:
   - Token payload carries `{ sub: userId, isEval: boolean, ver: tokenVersion, iat, exp }`. Expiry: web 7 days, eval 30 days, personal MCP 90 days. Raising `users.token_version` revokes all of a user's tokens.
-  - `JWT_SECRET` is set once in Render and never auto-generated on deploy. Verification accepts only HS256.
+  - Render generates `JWT_SECRET` once, when the service is created, and keeps it across deploys. Verification accepts only HS256.
   - The web app keeps its token in `sessionStorage`, with a strict Content Security Policy and no raw HTML rendering. **Trade-off**: an `httpOnly` cookie would hide the token from scripts, but would add a second auth path and CSRF handling, while MCP and test clients need Bearer tokens anyway. A cookie for the web app is the first upgrade we would make for production.
   - Auth middleware verifies signature and fetches the live user profile from DB (so profile edits to `diet`, `allergens`, `city`, or `budget` take effect immediately on the very next MCP call without re-issuing tokens!).
-  - `POST /api/eval/token` creates a fresh user row (`is_eval_user = true`), normalizes profile fields, sets city centroid coordinates, and returns `{ token }`. It is public by contract, so it is rate limited (120/min per IP) and old eval users are purged.
+  - `POST /api/eval/token` creates a fresh user row (`is_eval = true`), normalizes profile fields, sets city centroid coordinates, and returns `{ token }`. It is public by contract, so it is rate limited (120/min per IP) and old eval users are purged.
 - **Why this approach**:
   - Exact compliance with the automated test contract and real MCP clients (Claude Desktop, Cursor, MCP Inspector all pass Bearer headers).
-  - Live DB lookup on auth guarantees profile changes are enforced instantaneously by `GuardrailEngine`.
+  - Live DB lookup on auth guarantees profile changes are enforced instantaneously by the guardrail checks.
 - **Why NOT alternatives**:
   - *Cookie-only sessions*: Incompatible with headless `/mcp` clients and automated test tokens.
   - *Caching diet/allergens inside JWT claims*: Dangerous — if a user adds a `"peanut"` allergy in their profile, stale JWT claims would miss the newly added allergy until token expiry!
@@ -366,10 +367,9 @@ Keep a recording as a backup in case the network or the model provider fails.
 ### ADR-013: React 19 + Vite + Tailwind CSS Frontend Served by Express
 - **Decision**: Build Genie as a crisp, responsive React 19 + TypeScript + Tailwind CSS SPA bundled by Vite (`client/`), served statically by Express in production.
 - **How it is built**:
-  - Split-pane workspace layout:
-    - Top bar: User profile & active safety shield badges (`Bengaluru • Veg • No Peanut • ₹500`), MCP Token & Setup modal (copyable Claude Desktop / Cursor snippet), Group Order button (only if B3 is built).
-    - Main pane: Streaming Genie Chat with collapsible Tool-Call Trace pills, rich Order Preview Cards (with Confirm / Cancel buttons), second-confirmation banner (above ₹2,000 or budget), inline Live Order Tracker cards, and Voice Mic + Speak Toggle (only if B2 is built).
-    - Side panel: Live Cart (synced on every tool result + SSE), Active Orders tracker, and Order History ("Order Usual").
+  - Top bar: city, diet, allergies and budget, the profile form, and **Connect MCP**, which creates a personal token.
+  - Chat: streaming replies, a readable line for each tool call that opens to show its input and output, and a confirm button with the exact total.
+  - Side panel: the live cart and the live status of recent orders. On phones it becomes a second tab.
 - **Why this approach**:
   - Fast development reloads; no SSR hydration complexity for browser-only APIs like the Web Speech API; bundles cleanly into our single Render Web Service.
 - **Why NOT alternatives**:
@@ -379,18 +379,18 @@ Keep a recording as a backup in case the network or the model provider fails.
 ---
 
 ### ADR-014: Bonus Features Implementation Strategy (+30 Points)
-- **Scope**: The brief rewards "any bonus feature, working live". B1 (Hinglish) ships with the main submission because it needs little beyond prompt, confirmation words and eval cases. B2 (voice) is next because it is the easiest to show live. B4 (time-of-day suggestions) is optional. B3 is a stretch goal, because it adds guest auth, live sync and a second cart type. The designs below apply if each is built.
+- **Scope**: The brief rewards "any bonus feature, working live". **B1 (Hinglish) is built.** B2, B3 and B4 are designs only and are **not built**.
 
 1. **B1 — Hinglish Natural Language Ordering**:
-   - *How*: System prompt explicitly supports seamless English & Hinglish (matching the user's language naturally while keeping dish names, prices, and safety warnings crystal clear). Our confirmation gate accepts yes phrases in both languages (`"yes"`, `"confirm"`, `"go ahead"`, `"place it"`, `"haan"`, `"kar do"`, `"order kar de"`, `"pakka"`, `"theek hai"`). It matches whole phrases, not words, because "do" also means "two": *"haan do kar do"* is an edit, not a yes. The eval suite has dedicated Hinglish cases.
-   - *Why NOT a translation layer*: Translating Hinglish to English before the LLM mangles Indian dish names (*"paneer bhurji"*, *"gobi manchurian"*, *"teekha"*) and adds extra latency; current models take mixed Hinglish directly. The Hinglish eval cases verify this.
-2. **B2 — Voice Ordering (Speech In & Out)**:
+   - *How*: System prompt explicitly supports seamless English & Hinglish (matching the user's language naturally while keeping dish names, prices, and safety warnings crystal clear). Our confirmation gate accepts yes phrases in both languages (`"yes"`, `"confirm"`, `"go ahead"`, `"place it"`, `"haan"`, `"kar do"`, `"order kar de"`, `"pakka"`, `"theek hai"`). It matches whole phrases, not words, because "do" also means "two": *"haan do kar do"* is an edit, not a yes. Two eval conversations are in Hinglish.
+   - *Why NOT a translation layer*: Translating Hinglish to English before the LLM mangles Indian dish names (*"paneer bhurji"*, *"gobi manchurian"*, *"teekha"*) and adds extra latency; current models take mixed Hinglish directly.
+2. **B2 — Voice Ordering (Speech In & Out)** (not built):
    - *How*: Browser `SpeechRecognition` / `webkitSpeechRecognition` configured with `lang = "en-IN"` (handles Indian English accents and common Hinglish food terms well), interim live transcript preview, hold/toggle mic button, and optional `window.speechSynthesis` TTS toggle reading Genie's concise replies aloud.
    - *Why NOT cloud STT/TTS (Whisper / ElevenLabs)*: Requires extra API keys, cost and audio upload code. The browser API needs no key and hides the mic if unsupported. **Trade-off**: by default the browser may send audio to its vendor's speech service, so the mic button says so.
-3. **B3 — Group Ordering via Shared Link (`/group/:code`)**:
+3. **B3 — Group Ordering via Shared Link (`/group/:code`)** (not built):
    - *How*: Host creates a `GroupSession` with its own cart, separate from the personal cart (`POST /api/group-carts`), receiving a shareable URL `/group/:code`. Friends open `/group/:code` (no account required), enter their display name + optional personal `diet` and `allergens`, browse the restaurant's menu (filtered/badged for their safety), and add dishes (`POST /api/group-carts/:code/items`). Items carry a `participant_id` and are checked against **that participant's** diet and allergens at add, preview and placement, never against the host's, because otherwise a veg host could not order a guest's chicken dish. Guests hold a token limited to one group. MCP tools never touch group carts. Items are then broadcast over SSE to the host's live Cart panel (showing per-person split + combined total). Host previews and places the unified order (the second confirmation applies above ₹2,000 as usual). Guest display names are limited to 20 letters, digits and spaces, and are never passed to the model.
    - *Why NOT CRDTs (Yjs/Automerge)*: Group cart mutations require authoritative server-side diet, allergen, and closed-restaurant validation before items enter the cart — transactional Postgres writes + SSE fan-out is simpler and easier to audit.
-4. **B4 — Time-of-Day Suggestions**:
+4. **B4 — Time-of-Day Suggestions** (not built):
    - *How*: The server passes the current India time to Genie and boosts matching dishes in ranking, after all safety filters.
    - *Why NOT weather*: Needs an external API that can fail during judging.
 
@@ -405,4 +405,4 @@ Keep a recording as a backup in case the network or the model provider fails.
 | **Plan v1.2** | 2026-12-27 | Checked against the competition brief. Changed: over-budget orders need a second confirmation, `confirm_high_value` replaced by `confirm_total` (ADR-005, ADR-007), output schemas and server instructions (ADR-003), bonus scope reduced to one committed feature (ADR-014). |
 | **Plan v1.3** | 2026-12-27 | Full review. Changed: phrase-based confirmation and no `place_order` tool for Genie's model (ADR-004, ADR-006), name-based blocking for untracked allergens (ADR-005), browser token storage (ADR-012), unmeasured or outdated claims removed throughout. Added "Design Defense". |
 | **Build: model switch** | 2026-12-27 | Replaced Gemini 3.8 Flash with GPT-6 Luna before any eval ran (ADR-011). |
-| *Phase 1+* | *Pending* | *New implementation-level decisions discovered during coding, testing, and evals will be appended here.* |
+| **Build: M1 to M6** | 2026-12-27 | Built and tested. The catalog is searched in memory, not in SQL. Added `best_match` and `less_spicy_than` after eval failures. The race test passed on PostgreSQL 19. |

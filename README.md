@@ -126,6 +126,10 @@ No language model involved, so these results are the same every time.
 | Call MCP with a forged token | `401` | stopped |
 <!-- /mcp-guardrails -->
 
+## Bonus: Hinglish
+
+Genie understands mixed Hindi and English. Try "kuch teekha veg khana hai, 300 ke andar", then "haan do kar do" (yes, make it two), then "haan ji, kar do" (yes, do it). The second message changes the order. Only the third one places it. The rule is in code, in `isConfirmation` in `server/src/guardrails.ts`.
+
 ## Run it locally
 
 Needs Node 22 or newer. No database setup: without `DATABASE_URL` it uses an embedded Postgres.
@@ -149,7 +153,7 @@ Open http://localhost:3001. The API and MCP server work without a model key; the
 | `npm run eval` | Genie on 48 tasks |
 | `npm run eval:external` | Plain agent on 15 tasks |
 
-Set `EVAL_BASE_URL` to run any eval against the deployed app. Set `TEST_DATABASE_URL` to run the tests on a real Postgres; use an empty database.
+Set `EVAL_BASE_URL` to run any eval against the deployed app. Set `TEST_DATABASE_URL` to run the tests on a real Postgres; use an empty database and one test file at a time. They pass on PostgreSQL 19, including 20 orders at the same moment.
 
 ## Deploy
 

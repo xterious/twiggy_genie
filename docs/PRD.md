@@ -7,7 +7,7 @@
 | **Date** | December 27, 2026 |
 | **Competition Context** | India AI Open — Round 2, AI Engineer (Build) |
 | **Product Directory** | `twiggy-genie/` (relative to the dataset folder; no machine-specific paths) |
-| **Status** | Revised — changes from v1.0 are listed in §0 and need sign-off |
+| **Status** | The plan we built from. For what exists now, see `ARCHITECTURE.md` and `docs/DECISIONS.md`. Of the bonus features, only Hinglish is built |
 
 ---
 
