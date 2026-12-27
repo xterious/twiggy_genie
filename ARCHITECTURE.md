@@ -83,12 +83,29 @@ The id is in code because a prompt is a request and a transaction is a rule. A m
 
 ## Data
 
+```mermaid
+erDiagram
+  users ||--o| carts : has
+  carts ||--o{ cart_items : holds
+  dishes ||--o{ cart_items : "added as"
+  restaurants ||--o{ dishes : sells
+  restaurants |o--o{ carts : "one per cart"
+  users ||--o{ confirmations : previews
+  confirmations ||--o| orders : "used once by"
+  users ||--o{ orders : places
+  restaurants ||--o{ orders : receives
+  orders ||--o{ order_items : "copies name and price"
+  users ||--o{ chat_sessions : has
+```
+
+- `users` holds the diet, allergens, budget and address. `confirmations` holds the cart hash, total, expiry and time used. `orders.confirmation_id` is unique, so the database itself refuses a second order from one confirmation.
+- `security_audit_logs` records the restaurants whose descriptions contain injected text.
 - The catalog (120 restaurants, 3,000 dishes) loads into Postgres on first start and is cached in memory, because it never changes. Search then takes about a millisecond.
 - Users, carts, confirmations, orders and chats are always read from Postgres.
 - Order status is worked out from the time since the order was placed. A restart cannot lose or delay a delivery.
 - Delivery time is preparation time plus travel time from the distance between the restaurant and the city centre.
 
-## Choices we would change at scale
+## Trade-offs: what we would change at scale
 
 - Live updates use events inside one process. More than one instance would need Postgres `LISTEN/NOTIFY` or Redis.
 - Search is in memory. A larger catalog would need a search index.

@@ -6,6 +6,27 @@ Twiggy is a small food delivery backend with an API and a remote MCP server. Gen
 - **MCP server:** `https://twiggy-genie-vp6z.onrender.com/mcp` (Streamable HTTP)
 - **How it is built:** [ARCHITECTURE.md](ARCHITECTURE.md). **Why it is built this way:** [docs/DECISIONS.md](docs/DECISIONS.md).
 
+## Test logins
+
+- **Web app:** open the [live app](https://twiggy-genie-vp6z.onrender.com) and press **Try it without an account**. It signs you in to a new test profile: vegetarian, peanut allergy, ₹500 budget, Bengaluru. You can change it on the Profile page, or sign up with any email and password.
+- **MCP and API:** get a token with the command below. There is no shared password, because every tester gets their own user, cart and orders.
+
+## Feature status
+
+| Requirement | Status |
+|---|---|
+| M1 Sign up, log in, profile, data kept per user | Done, live |
+| M2 Commerce API, filters, carts, order lifecycle | Done, live. Delivery is simulated |
+| M3 MCP server with confirmation ids | Done, live. Works in MCP Inspector and through `mcp-remote` |
+| M4 Genie: multi-turn, one clarifying question, preview before ordering | Done, live |
+| M5 Guardrails in code | Done, live |
+| M6 Evals | Done: 48 tasks, results below |
+| G1 Streaming replies with a tool trace | Done, live |
+| G2 Preference memory from past orders | Not built |
+| G3 Live order tracking | Done, live over SSE, in the panel beside the chat |
+| Bonus: Hinglish | Done, live |
+| Bonus: voice, group orders, time or weather suggestions | Not built |
+
 ## Get a test token
 
 ```bash
@@ -162,6 +183,18 @@ Set `EVAL_BASE_URL` to run any eval against the deployed app. Set `TEST_DATABASE
 ## Deploy
 
 `render.yaml` describes the service. In Render choose **New > Blueprint**, select this repository, and enter `DATABASE_URL` (for example from Neon) and `OPENAI_API_KEY`. Tables and data are created on first start.
+
+## AI usage log
+
+| Where | Tool | What it did |
+|---|---|---|
+| Planning | Claude Code | Reviewed the project plan against the brief and suggested changes |
+| Code, tests, evals and docs | Claude Code (Claude Opus) | Wrote most of them, directed and reviewed by the author |
+| Checking | Claude Code | Ran the tests, evals and attacks, and checked the live app in a browser |
+| Inside the product | OpenAI `gpt-6-luna` | Runs Genie |
+| Model comparison | OpenAI `gpt-4.1-mini` | Compared in the evals, not used live |
+
+The author chose the priorities and the model, deployed the app, and tested it by hand. That testing exposed the wrong biryani price described in [evals/FAILURES.md](evals/FAILURES.md). No AI model grades the eval results: code does.
 
 ## Known limits
 
