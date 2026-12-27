@@ -19,6 +19,20 @@ The failures below came from `gpt-4.1-mini` on 27 Dec 2026, which reached 46 of 
 
 **"Haan do kar do" confused the model after code had correctly refused it as a yes.** Genie told the user to say yes instead of making it two. The prompt now says that any message reaching the model after a preview is not an approval, and that "do" also means two.
 
+## Found by using the live app
+
+All 48 evals passed, and ordering by hand on the live site still found problems. Our tasks did not cover them.
+
+**Genie quoted a biryani at ₹184 and then previewed it at ₹231.** Tadka Point 84 lists two dishes named "Mutton Biryani (Regular)". Genie offered one, searched again and picked the other. The preview showed the true total before the yes, but a quoted price should hold. `quotedDish` in `server/src/genie.ts` now keeps the dish at the price Genie quoted.
+
+**"Non-veg" was read as "veg".** Search saw the word "veg" and looked for the opposite. It now reads "non-veg" as a whole.
+
+**"हाँ" was not accepted as a yes.** The word pattern dropped Hindi vowel signs. It failed safely, because nothing was ordered, but the user could not confirm by typing Hindi. "हाँ दो" (yes, two) is still not a yes.
+
+**A dish and a restaurant in one query found nothing.** "Mutton biryani from Tadka Point 84" now searches that restaurant.
+
+Tests for all four are in `tests/`.
+
 ## Found before the live run
 
 **"Haan do kar do" would have placed the wrong order.** The first yes check looked for approved words. "Do" was on the list because "kar do" means "do it", but "do" also means "two". Four of 16 test phrases were wrongly taken as a yes. The check now matches whole phrases, and anything left over means it is not a yes. Tests: `tests/unit.test.ts`; live scenario `m3`.

@@ -72,6 +72,7 @@ const YES_PHRASES = [
   "yes", "yes please", "yep", "yeah", "yup", "ok", "okay", "sure", "confirm", "confirmed", "i confirm", "go ahead", "place it", "place order", "place the order", "place my order",
   "order it", "do it", "please", "haan", "haa", "ha", "han", "ji", "pakka", "theek hai", "thik hai", "kar do", "kar de", "kardo", "karde", "order kar do", "order kar de",
   "order kardo", "mangwa do", "mangwa de", "bilkul", "sounds good", "looks good", "perfect",
+  "हाँ", "हां", "हा", "जी", "ठीक है", "कर दो", "कर दीजिए", "ऑर्डर कर दो", "बिल्कुल",
 ].map((p) => p.split(" "));
 
 /**
@@ -79,7 +80,7 @@ const YES_PHRASES = [
  * in Hinglish "do" also means "two", so "haan do kar do" (yes, make it two) must not count.
  */
 export function isConfirmation(message: string) {
-  const t = message.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  const t = message.normalize("NFC").toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
   const reach = [true, ...t.map(() => false)];
   for (let i = 0; i < t.length; i++)
     if (reach[i]) for (const p of YES_PHRASES) if (p.every((w, k) => t[i + k] === w)) reach[i + p.length] = true;

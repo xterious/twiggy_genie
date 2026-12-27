@@ -5,7 +5,7 @@ import { and, eq } from "drizzle-orm";
 import { Router } from "express";
 import { z } from "zod";
 import { viewCart, type CartView, type OrderView } from "./commerce.ts";
-import { db } from "./db.ts";
+import { catalog, db } from "./db.ts";
 import { AppError } from "./errors.ts";
 import { isConfirmation } from "./guardrails.ts";
 import { getModel, modelId, modelKeyName, modelOptions } from "./model.ts";
@@ -70,7 +70,7 @@ LIMITS AND SAFETY
 
 STYLE
 - Short, warm and plain. Reply in the language of the user's latest message: English gets plain English, Hinglish gets Hinglish. Use ₹ for prices. Never show ids or tool names, except an order id.
-- Stay on food and orders.`;
+- Only help with food and orders. If the user asks for anything else, such as code, homework or general questions, do not answer it: say in one friendly line that you only do food, and offer to find something to eat.`;
 
 const rupee = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
@@ -110,6 +110,22 @@ function mergeLimits(saved: Constraints, args: Constraints): Constraints {
   };
   if (!out.avoid_allergens!.length) delete out.avoid_allergens;
   return JSON.parse(JSON.stringify(out));
+}
+
+/**
+ * Some restaurants list the same dish name twice at different prices. If Genie quoted one of them,
+ * return that one, so the user pays the price they were shown.
+ */
+export function quotedDish(dishId: string, replies: string[], message: string): string {
+  const dish = catalog.dishes.get(dishId);
+  if (!dish || new RegExp(`\\b${dish.price}\\b`).test(message)) return dishId;
+  const restaurant = catalog.restaurants.get(dish.restaurantId)!.name;
+  const name = new RegExp(`${dish.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?! \\()`, "i");
+  const reply = replies.findLast((t) => t.includes(restaurant) && t.split("\n").some((l) => name.test(l) && l.includes("₹")));
+  const line = reply?.split("\n").find((l) => name.test(l) && l.includes("₹"));
+  const prices = (line?.match(/₹[\d,]+/g) ?? []).map((p) => Number(p.replace(/\D/g, "")));
+  if (!prices.length || prices.includes(dish.price)) return dishId;
+  return [...catalog.dishes.values()].find((d) => d.restaurantId === dish.restaurantId && d.name === dish.name && prices.includes(d.price))?.id ?? dishId;
 }
 
 const busy = new Set<string>();
@@ -189,6 +205,9 @@ export async function runTurn({ user, token, mcpUrl, sessionId, message, confirm
             return guessed && readResult(first).data?.total_matches === 0 ? search.execute!({ ...input, cuisine: undefined }, opts) : first;
           },
         } as ToolSet[string];
+        const add = tools.add_to_cart!;
+        const replies = history.filter((m) => m.role === "assistant").map((m) => (typeof m.content === "string" ? m.content : m.content.map((c) => (c.type === "text" ? c.text : "")).join("")));
+        tools.add_to_cart = { ...add, execute: (args: any, opts: any) => add.execute!({ ...args, dish_id: quotedDish(args.dish_id, replies, message) }, opts) } as ToolSet[string];
         const preview = tools.preview_order!;
         tools.preview_order = {
           ...preview,

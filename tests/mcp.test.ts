@@ -26,6 +26,14 @@ describe("contract", () => {
       expect(r.headers.get("www-authenticate")).toContain("Bearer");
     }
   });
+  it("answers OAuth discovery with a JSON 404, not the web app", async () => {
+    for (const p of ["oauth-protected-resource", "oauth-protected-resource/mcp", "oauth-authorization-server", "openid-configuration"]) {
+      const r = await app.http("GET", `/.well-known/${p}`);
+      expect(r.status, p).toBe(404);
+      expect(r.headers.get("content-type"), p).toContain("application/json");
+      expect(r.body.error.code, p).toBe("NOT_FOUND");
+    }
+  });
   it("validates the eval profile", async () => {
     expect((await app.http("POST", "/api/eval/token", { diet: "keto" })).status).toBe(400);
     expect((await app.http("POST", "/api/eval/token", { city: "Paris" })).status).toBe(400);
@@ -173,6 +181,23 @@ describe("cart and orders", () => {
 });
 
 describe("search", () => {
+  it("finds a dish at a named restaurant", async () => {
+    const u = await app.user({ diet: "nonveg", city: "Chennai" });
+    const { data } = await u.call("search_restaurants", { query: "mutton biryani from Tadka Point 84" });
+    expect(data.restaurants.map((r: any) => r.name)).toEqual(["Tadka Point 84"]);
+    expect(data.best_match.name).toMatch(/Mutton Biryani/);
+    expect((await u.call("search_restaurants", { query: "sushi from Tadka Point 84" })).data.total_matches).toBe(0);
+  });
+  it("reads non-veg as meat, not as veg", async () => {
+    const u = await app.user({ diet: "nonveg", city: "Chennai" });
+    for (const query of ["non veg", "non-veg", "nonveg", "some non-vegetarian options", "non veg biryani"]) {
+      const { data } = await u.call("search_restaurants", { query, limit: 20 });
+      expect(data.total_matches, query).toBeGreaterThan(0);
+      expect(data.restaurants.flatMap((r: any) => r.matching_dishes ?? r.dishes).every((d: any) => d.veg_type === "nonveg"), query).toBe(true);
+    }
+    const veg = await app.user({ diet: "veg", city: "Chennai" });
+    expect((await veg.call("search_restaurants", { query: "non veg" })).data.no_match_reason).toBe("ALL_MATCHES_UNSAFE");
+  });
   it("answers the brief's example with only qualifying dishes", async () => {
     const u = await app.user({ diet: "veg", allergens: ["peanut"], city: "Bengaluru" });
     const { data } = await u.call("search_restaurants", { min_spice: 3, max_price: 300, max_eta_minutes: 30, limit: 20 });

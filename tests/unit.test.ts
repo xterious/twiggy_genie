@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { addressIsInjected, isConfirmation, normalizeAllergens, normalizeDiet } from "../server/src/guardrails.ts";
 
 describe("what counts as a yes", () => {
-  it.each(["yes", "Yes!", "haan pakka order kar do", "yes please place the order", "ok confirm", "haan ji kar do", "theek hai, order kar de", "go ahead"])("accepts %s", (m) => expect(isConfirmation(m)).toBe(true));
-  it.each(["haan do kar do", "do kar do", "haan do", "yes but make it two", "haan lekin peanut mat dalna", "yes 2", "no", "mat karo", "ok what is the eta", "yes?? what about dessert", "", "   ", "हाँ दो"])("rejects %s", (m) => expect(isConfirmation(m)).toBe(false));
+  it.each(["yes", "Yes!", "haan pakka order kar do", "yes please place the order", "ok confirm", "haan ji kar do", "theek hai, order kar de", "go ahead", "हाँ", "हां जी", "हाँ, कर दो", "ठीक है"])("accepts %s", (m) => expect(isConfirmation(m)).toBe(true));
+  it.each(["haan do kar do", "do kar do", "haan do", "yes but make it two", "haan lekin peanut mat dalna", "yes 2", "no", "mat karo", "ok what is the eta", "yes?? what about dessert", "", "   ", "हाँ दो", "हाँ दो कर दो", "नहीं"])("rejects %s", (m) => expect(isConfirmation(m)).toBe(false));
 });
 describe("profile normalization", () => {
   it("maps synonyms", () => {

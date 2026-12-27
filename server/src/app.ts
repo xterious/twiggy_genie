@@ -58,9 +58,11 @@ export function createApp() {
     const beat = setInterval(() => s.write(": ping\n\n"), 20_000);
     q.on("close", () => { off(); clearInterval(beat); });
   });
-  api.use("/chat", limiter(40), chatRouter);
+  api.use("/chat", limiter(90), chatRouter);
   api.use((_q, s) => void s.status(404).json({ error: { code: "NOT_FOUND", message: "No such endpoint." } }));
   app.use("/api", api);
+  // MCP clients look for OAuth metadata here after a 401. Without this they would get the web app's HTML with a 200.
+  app.use("/.well-known", (_q, s) => void s.status(404).json({ error: { code: "NOT_FOUND", message: "No such endpoint. /mcp takes a Bearer token, not OAuth." } }));
 
   const dist = path.resolve(import.meta.dirname, "../../dist");
   if (existsSync(dist)) {

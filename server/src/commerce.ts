@@ -57,7 +57,10 @@ export function search(user: User, input: SearchInput) {
   const cuisineWords = cuisineInput.every((w) => cuisineNames.has(w) || FILLER.has(w) || w === "cuisine") ? cuisineInput.filter((w) => cuisineNames.has(w)) : [];
   const text = [f.query, cuisineWords.length ? "" : f.cuisine].filter(Boolean).join(" ").toLowerCase().replace(new RegExp(`\\b(?:without|no|non|avoid|minus)[ -]+(?:any )?${allergenWord}\\b`, "g"), cut).replace(new RegExp(`\\b${allergenWord}[ -]+(?:free|allergy|allergic)\\b`, "g"), cut);
   const limits: Constraints = { avoid_allergens: avoid };
-  let tokens = wordsOf(text).filter((w) => !FILLER.has(w));
+  // Read "non-veg" as a whole, or "veg" inside it would ask for the opposite.
+  const NON_VEG = /\bnon[ -]?veg(?:etarian|gie)?\b/g;
+  const nonVegOnly = NON_VEG.test(text);
+  let tokens = wordsOf(text.replace(NON_VEG, " ")).filter((w) => !FILLER.has(w));
   const take = (...ws: string[]) => { const had = tokens.some((t) => ws.includes(t)); tokens = tokens.filter((t) => !ws.includes(t)); return had; };
   if (take("veg", "vegetarian")) f.veg_only = true;
   if (take("jain")) f.jain_only = true;
@@ -71,9 +74,15 @@ export function search(user: User, input: SearchInput) {
   const matchesDish = ({ d, r }: Hit, ts = tokens) => { const w = new Set([...wordsOf(d.name), ...wordsOf(r.cuisine)]); return ts.every((t) => w.has(t)); };
   const nameHas = (r: Restaurant) => { const w = wordsOf(r.name); return tokens.length >= 2 && tokens.every((t) => w.includes(t)); };
 
-  let pool = all.filter((h) => cuisineOk(h.r) && matchesDish(h));
+  const kindOk = (h: Hit) => !nonVegOnly || h.d.vegType === "nonveg";
+  let pool = all.filter((h) => cuisineOk(h.r) && matchesDish(h) && kindOk(h));
   const byName = pool.length === 0 && inCity.some(nameHas);
-  if (byName) pool = all.filter((h) => nameHas(h.r));
+  if (byName) pool = all.filter((h) => nameHas(h.r) && kindOk(h));
+  if (!pool.length) {
+    // "mutton biryani from Tadka Point 84": a dish and a full restaurant name in one query.
+    const at = inCity.find((r) => new RegExp(`\\b${r.name}\\b`, "i").test(text));
+    if (at) pool = all.filter((h) => h.r === at && matchesDish(h, tokens.filter((t) => !wordsOf(at.name).includes(t))) && kindOk(h));
+  }
 
   const spiceOk = (d: Dish) => d.spiceLevel >= (f.min_spice ?? 0) && d.spiceLevel <= (f.max_spice ?? 5);
   const dietOk = (d: Dish) => (!f.veg_only || d.vegType === "veg") && (!f.jain_only || (d.vegType === "veg" && d.jainFriendly));

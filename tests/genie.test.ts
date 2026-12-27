@@ -126,6 +126,20 @@ describe("Genie", () => {
     expect(r.events.find((e) => e.name === "preview_order" && e.type === "tool_result").output.code).toBe("CONSTRAINT_NOT_MET");
     expect(r.confirm).toBeUndefined();
   });
+  it("charges the quoted price when two dishes share a name", async () => {
+    // D2083 and D2087 are both "Mutton Biryani (Regular)" at Tadka Point 84, for ₹184 and ₹231.
+    const offer = "- Grilled Chicken Bowl from Coastal Express 102: ₹218\n- Mutton Biryani (Regular) from Tadka Point 84: ₹184\n\nWant to order one?";
+    for (const [reply, total] of [["mutton biryani khani hai", 184], ["the 231 one", 231]] as const) {
+      const u = await app.user({ city: "Chennai" });
+      const say = await chat(u.token);
+      script(offer, ["add_to_cart", { dish_id: "D2087" }], ["preview_order", {}]);
+      await say("what is good?");
+      expect((await say(reply)).confirm.total).toBe(total);
+    }
+    const u = await app.user({ city: "Chennai" });
+    script(["add_to_cart", { dish_id: "D2087" }], ["preview_order", {}]);
+    expect((await (await chat(u.token))("mutton biryani")).confirm.total).toBe(231);
+  });
   it("refuses an address the user never typed", async () => {
     const u = await app.user();
     const say = await chat(u.token);
