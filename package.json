@@ -4,13 +4,13 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18"
   },
   "scripts": {
     "dev": "tsx watch --env-file-if-exists=.env server/src/index.ts",
     "dev:client": "vite",
     "build": "vite build",
-    "start": "tsx --env-file-if-exists=.env server/src/index.ts",
+    "start": "node --env-file-if-exists=.env server/src/index.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "eval": "tsx --env-file-if-exists=.env evals/run-evals.ts",

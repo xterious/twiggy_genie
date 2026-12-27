@@ -132,7 +132,7 @@ Genie understands mixed Hindi and English. Try "kuch teekha veg khana hai, 300 k
 
 ## Run it locally
 
-Needs Node 22 or newer. No database setup: without `DATABASE_URL` it uses an embedded Postgres.
+Needs Node 22.18 or newer, which runs TypeScript directly. No database setup: without `DATABASE_URL` it uses an embedded Postgres.
 
 ```bash
 npm install
